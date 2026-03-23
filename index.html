@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday මගෙ මැණික🎂</title>
+
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  color: white;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  width: 100%;
+  top: 0;
+  left: 100%;
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  transition: all 0.6s ease;
+}
+
+.screen.active {
+  left: 0;
+  opacity: 1;
+}
+
+.screen.exit-left {
+  left: -100%;
+  opacity: 0;
+}
+
+/* Text */
+h1 { font-size: 28px; margin-top: 40px; }
+p { font-size: 18px; }
+
+/* Buttons */
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  margin-top: 15px;
+  font-size: 16px;
+  background: white;
+  color: #ff6f91;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  transform: scale(1.1);
+}
+
+/* Music button */
+.music-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+}
+
+/* Timeline */
+.timeline-item {
+  background: rgba(255,255,255,0.2);
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+
+/* Buttons row */
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* 💓 Heartbeat */
+.heart {
+  font-size: 60px;
+  margin-top: 20px;
+  animation: heartbeat 1s infinite;
+  text-shadow: 0 0 10px #ff4d6d, 0 0 20px #ff4d6d;
+}
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.2); }
+  40% { transform: scale(0.9); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Popup */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-box {
+  background: white;
+  color: #ff6f91;
+  padding: 20px;
+  border-radius: 20px;
+  text-align: center;
+  width: 280px;
+  animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Confetti */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 Music -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" onclick="toggleMusic()">🎵</button>
+
+<canvas id="confetti"></canvas>
+
+<!-- Screens -->
+<div class="screen active" id="s1">
+  <h1>Hey මගෙ මැණික ❤️</h1>
+  <p>I made something special for you 🥺</p>
+  <button onclick="startExperience()">Start 💖</button>
+</div>
+
+<div class="screen" id="s2">
+  <p id="typingText"></p>
+  <button onclick="next(3)">Next</button>
+</div>
+
+<div class="screen" id="s3">
+  <h1>Our Love Story 💕</h1>
+  <div class="timeline">
+    <div class="timeline-item">💫 We met at university</div>
+    <div class="timeline-item">😊 Best friends nearly 2 years</div>
+    <div class="timeline-item">❤️ Fell in love</div>
+    <div class="timeline-item">💍 Forever together</div>
+  </div>
+  <button onclick="next(4)">Next</button>
+</div>
+
+<div class="screen" id="s4">
+  <h1>Happy Birthday ❤️</h1>
+  <p>I will always stand by you 💕</p>
+  <button onclick="startConfetti()">Celebrate 🎉</button>
+  <button onclick="next(5)">Next</button>
+</div>
+
+<div class="screen" id="s5">
+  <h1>Do you love me? 🥺💖</h1>
+  <div class="buttons">
+    <button onclick="answerLove(true)">Yes 💖</button>
+    <button onclick="answerLove(false)">No 😢</button>
+  </div>
+</div>
+
+<div class="screen" id="s6">
+  <h1>My Forever ❤️</h1>
+  <p>
+    No matter what you chose...<br><br>
+    You are my world 🌍💖<br><br>
+    Happy Birthday මගෙ මැණික 🎂❤️<br><br>
+    Love you forever - සුදු හාමිනේ 💕
+  </p>
+  <div class="heart">❤️</div>
+</div>
+
+<!-- Popup -->
+<div class="overlay" id="lovePopup">
+  <div class="popup-box">
+    <p id="popupText"></p>
+    <button onclick="goNext()">Continue 💖</button>
+  </div>
+</div>
+
+<script>
+// Start
+function startExperience() {
+  playMusic();
+  next(2);
+}
+
+// Swipe
+function next(n) {
+  const current = document.querySelector('.screen.active');
+  const nextScreen = document.getElementById('s' + n);
+
+  if (current && nextScreen) {
+    current.classList.add("exit-left");
+
+    setTimeout(() => {
+      current.classList.remove("active", "exit-left");
+      nextScreen.classList.add("active");
+
+      if (n === 2) startTyping();
+
+    }, 500);
+  }
+}
+
+// Typing
+const text = "You are my happiness, my peace, my everything 💕";
+let index = 0;
+
+function startTyping() {
+  document.getElementById("typingText").innerHTML = "";
+  index = 0;
+  typeEffect();
+}
+
+function typeEffect() {
+  if (index < text.length) {
+    document.getElementById("typingText").innerHTML += text.charAt(index);
+    index++;
+    setTimeout(typeEffect, 50);
+  }
+}
+
+// Popup (no alert)
+function answerLove(isYes) {
+  const popup = document.getElementById("lovePopup");
+  const text = document.getElementById("popupText");
+
+  if (isYes) {
+    text.innerHTML = "Yayyy 😍💖 I knew it! Love you sooo much මගෙ මැණික 💕";
+  } else {
+    text.innerHTML = "Aneyy 😢 I'm crying now... but I still love you 💖";
+  }
+
+  popup.style.display = "flex";
+}
+
+function goNext() {
+  document.getElementById("lovePopup").style.display = "none";
+  next(6);
+}
+
+// Music
+const music = document.getElementById("bgMusic");
+
+function playMusic() {
+  music.play().catch(() => {});
+}
+
+function toggleMusic() {
+  music.paused ? music.play() : music.pause();
+}
+
+// Confetti
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let confetti = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+
+function createConfetti() {
+  for (let i = 0; i < 120; i++) {
+    confetti.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*6+2,
+      color: `hsl(${Math.random()*360},100%,50%)`
+    });
+  }
+}
+
+function drawConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach(c => {
+    ctx.fillStyle = c.color;
+    ctx.fillRect(c.x,c.y,c.r,c.r);
+    c.y += 2;
+    if(c.y > canvas.height) c.y = -10;
+  });
+}
+
+function startConfetti() {
+  confetti = [];
+  createConfetti();
+  setInterval(drawConfetti, 20);
+}
+</script>
+
+</body>
+</html>
